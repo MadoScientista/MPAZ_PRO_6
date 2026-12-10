@@ -1,13 +1,17 @@
 package com.ccstudio.mpaz_pro_6.ui.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.FactCheck
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Task
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -30,19 +34,19 @@ sealed class NavDestination(
     data object ActividadesPendientes : NavDestination("actividades_pendientes", "Actividades pendientes", Icons.Default.Task, isTopLevel = true)
 
     // --- DESTINOS SECUNDARIOS / DETALLE (SUB-DESTINATIONS) ---
-    data object DetalleUnidad : NavDestination("unidad_detalle/{unidadId}?cursoId={cursoId}", "Detalle de Unidad", isTopLevel = false) {
+    data object DetalleUnidad : NavDestination("unidad_detalle/{unidadId}?cursoId={cursoId}", "Detalle de Unidad", Icons.Default.Folder, isTopLevel = false) {
         fun createRoute(unidadId: Long, cursoId: Long? = null) =
             if (cursoId != null && cursoId != 0L) "unidad_detalle/$unidadId?cursoId=$cursoId" else "unidad_detalle/$unidadId"
     }
-    data object DetalleContenido : NavDestination("contenido_detalle/{contenidoId}?cursoId={cursoId}", "Detalle de Contenido", isTopLevel = false) {
+    data object DetalleContenido : NavDestination("contenido_detalle/{contenidoId}?cursoId={cursoId}", "Detalle de Contenido", Icons.AutoMirrored.Filled.Article, isTopLevel = false) {
         fun createRoute(contenidoId: Long, cursoId: Long? = null) =
             if (cursoId != null && cursoId != 0L) "contenido_detalle/$contenidoId?cursoId=$cursoId" else "contenido_detalle/$contenidoId"
     }
-    data object VistaPreviaActividad : NavDestination("actividad_vistaprevia/{actividadId}?cursoId={cursoId}", "Vista Previa de Actividad", isTopLevel = false) {
+    data object VistaPreviaActividad : NavDestination("actividad_vistaprevia/{actividadId}?cursoId={cursoId}", "Vista Previa de Actividad", Icons.Default.Quiz, isTopLevel = false) {
         fun createRoute(actividadId: Long, cursoId: Long? = null) =
             if (cursoId != null && cursoId != 0L) "actividad_vistaprevia/$actividadId?cursoId=$cursoId" else "actividad_vistaprevia/$actividadId"
     }
-    data object ResolverActividad : NavDestination("actividad_resolver/{actividadId}?cursoId={cursoId}&intentoId={intentoId}", "Resolver Actividad", isTopLevel = false) {
+    data object ResolverActividad : NavDestination("actividad_resolver/{actividadId}?cursoId={cursoId}&intentoId={intentoId}", "Resolver Actividad", Icons.Default.Quiz, isTopLevel = false) {
         fun createRoute(actividadId: Long, cursoId: Long? = null, intentoId: Long? = null): String {
             val sb = StringBuilder("actividad_resolver/$actividadId")
             val params = mutableListOf<String>()
@@ -52,16 +56,16 @@ sealed class NavDestination(
             return sb.toString()
         }
     }
-    data object DetalleCurso : NavDestination("curso_detalle/{cursoId}", "Detalle del Curso", isTopLevel = false) {
+    data object DetalleCurso : NavDestination("curso_detalle/{cursoId}", "Detalle del Curso", Icons.Default.School, isTopLevel = false) {
         fun createRoute(cursoId: Long) = "curso_detalle/$cursoId"
     }
-    data object DetalleAsignaturaCurso : NavDestination("curso_asignatura_detalle/{cursoId}/{asignaturaId}", "Detalle de Asignatura", isTopLevel = false) {
+    data object DetalleAsignaturaCurso : NavDestination("curso_asignatura_detalle/{cursoId}/{asignaturaId}", "Detalle de Asignatura", Icons.Default.Book, isTopLevel = false) {
         fun createRoute(cursoId: Long, asignaturaId: Long) = "curso_asignatura_detalle/$cursoId/$asignaturaId"
     }
-    data object DetalleDocente : NavDestination("docente_detalle/{docenteId}", "Detalle de Docente", isTopLevel = false) {
+    data object DetalleDocente : NavDestination("docente_detalle/{docenteId}", "Detalle de Docente", Icons.Default.Badge, isTopLevel = false) {
         fun createRoute(docenteId: Long) = "docente_detalle/$docenteId"
     }
-    data object CrearUsuario : NavDestination("usuario_crear", "Crear Usuario", isTopLevel = false)
+    data object CrearUsuario : NavDestination("usuario_crear", "Crear Usuario", Icons.Default.PersonAdd, isTopLevel = false)
 
     companion object {
         fun getNavItemsForRole(rol: String): List<NavDestination> {

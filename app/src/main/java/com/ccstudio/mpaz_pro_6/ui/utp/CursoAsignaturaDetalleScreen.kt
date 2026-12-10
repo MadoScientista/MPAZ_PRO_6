@@ -1,22 +1,24 @@
 package com.ccstudio.mpaz_pro_6.ui.utp
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -42,7 +44,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ccstudio.mpaz_pro_6.data.local.dao.UnidadConDetalles
 import com.ccstudio.mpaz_pro_6.ui.components.StatusChip
-import com.ccstudio.mpaz_pro_6.ui.components.SubjectLabel
+import com.ccstudio.mpaz_pro_6.ui.theme.subjectAccent
+
+internal fun formatUnidadNombre(nombre: String, index: Int): String {
+    val number = index + 1
+    val clean = nombre
+        .replace(Regex("^Unidad\\s*\\d*\\s*[:\\-]?\\s*", RegexOption.IGNORE_CASE), "")
+        .replace(Regex("^U\\d+\\s*[:\\-]?\\s*", RegexOption.IGNORE_CASE), "")
+        .trim()
+    return if (clean.isEmpty()) "U$number" else "U$number: $clean"
+}
 
 @Composable
 fun CursoAsignaturaDetalleScreen(
@@ -85,25 +96,17 @@ fun CursoAsignaturaDetalleScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        // Encabezado
+        // Encabezado en fondo gris (Surface full-width)
         Surface(
             color = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Book,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                    SubjectLabel(
-                        subjectName = asignatura.nombre,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        maxLines = 2
-                    )
-                }
+                Text(
+                    text = asignatura.nombre,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = curso.nombreCompletoConAnnio,
@@ -154,8 +157,9 @@ fun CursoAsignaturaDetalleScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(state.unidades) { unidadConDetalles ->
+                itemsIndexed(state.unidades) { index, unidadConDetalles ->
                     UnidadItemCard(
+                        unitNumber = index + 1,
                         unidadConDetalles = unidadConDetalles,
                         isEstudiante = isEstudiante,
                         onClick = { onUnidadClick(unidadConDetalles.unidad.id) }
@@ -179,45 +183,60 @@ fun CursoAsignaturaDetalleScreen(
 
 @Composable
 private fun UnidadItemCard(
+    unitNumber: Int,
     unidadConDetalles: UnidadConDetalles,
     isEstudiante: Boolean,
     onClick: () -> Unit
 ) {
+    val accentColor = subjectAccent(unidadConDetalles.asignatura.nombre) ?: MaterialTheme.colorScheme.primary
+    val formattedNombre = formatUnidadNombre(unidadConDetalles.unidad.nombre, unitNumber - 1)
+
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .height(IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Default.Folder,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(end = 12.dp)
+            Box(
+                modifier = Modifier
+                    .width(5.dp)
+                    .fillMaxHeight()
+                    .background(accentColor)
             )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = unidadConDetalles.unidad.nombre,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Folder,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(end = 12.dp)
                 )
-                if (!isEstudiante) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    StatusChip(statusName = unidadConDetalles.estado.nombre)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = formattedNombre,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    if (!isEstudiante) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        StatusChip(statusName = unidadConDetalles.estado.nombre)
+                    }
                 }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "Ver Detalle de Unidad",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "Ver Detalle de Unidad",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

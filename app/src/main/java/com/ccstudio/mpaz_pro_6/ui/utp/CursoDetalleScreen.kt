@@ -1,12 +1,15 @@
 package com.ccstudio.mpaz_pro_6.ui.utp
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,7 +60,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ccstudio.mpaz_pro_6.ui.theme.subjectAccent
 import com.ccstudio.mpaz_pro_6.data.local.entity.curriculo.AsignaturaEntity
 import com.ccstudio.mpaz_pro_6.data.local.entity.identidad.UsuarioEntity
 import com.ccstudio.mpaz_pro_6.ui.components.SubjectLabel
@@ -322,6 +327,7 @@ private fun AsignaturasTabContent(
                 items(asignaturasConDocente) { item ->
                     val asignatura = item.asignatura
                     val docente = item.docente
+                    val accentColor = subjectAccent(asignatura.nombre) ?: MaterialTheme.colorScheme.primary
                     Card(
                         onClick = { onAsignaturaClick(asignatura.id) },
                         modifier = Modifier.fillMaxWidth(),
@@ -332,49 +338,59 @@ private fun AsignaturasTabContent(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
+                                .height(IntrinsicSize.Min),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Book,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(end = 12.dp)
+                            Box(
+                                modifier = Modifier
+                                    .width(5.dp)
+                                    .fillMaxHeight()
+                                    .background(accentColor)
                             )
-                            Column(modifier = Modifier.weight(1f)) {
-                                SubjectLabel(
-                                    subjectName = asignatura.nombre,
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                                    textColor = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 2
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Book,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(end = 12.dp)
                                 )
-                                Text(
-                                    text = if (docente != null) "Docente a cargo: ${docente.nombreCompleto}" else "Sin docente asignado",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (docente != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
-                                )
-                            }
-                            if (isUtp) {
-                                IconButton(onClick = { onAssignDocenteClick(asignatura.id) }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Badge,
-                                        contentDescription = "Asignar / Cambiar Docente",
-                                        tint = MaterialTheme.colorScheme.primary
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = asignatura.nombre,
+                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = if (docente != null) "Docente a cargo: ${docente.nombreCompleto}" else "Sin docente asignado",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (docente != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
                                     )
                                 }
-                                IconButton(onClick = { onRemoveAsignatura(asignatura.id) }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = "Quitar Asignatura",
-                                        tint = MaterialTheme.colorScheme.error
-                                    )
+                                if (isUtp) {
+                                    IconButton(onClick = { onAssignDocenteClick(asignatura.id) }) {
+                                        Icon(
+                                            imageVector = Icons.Default.Badge,
+                                            contentDescription = "Asignar / Cambiar Docente",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    IconButton(onClick = { onRemoveAsignatura(asignatura.id) }) {
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = "Quitar Asignatura",
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
+                                    }
                                 }
                             }
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
                     }
                 }

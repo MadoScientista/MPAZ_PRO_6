@@ -1,11 +1,14 @@
 package com.ccstudio.mpaz_pro_6.ui.utp
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -33,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.ccstudio.mpaz_pro_6.data.local.dao.UnidadConDetalles
 import com.ccstudio.mpaz_pro_6.ui.components.StatusChip
 import com.ccstudio.mpaz_pro_6.ui.components.SubjectLabel
+import com.ccstudio.mpaz_pro_6.ui.theme.subjectAccent
 
 @Composable
 fun RevisionesPendientesScreen(
@@ -114,6 +119,9 @@ private fun PendingUnitCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val accentColor = subjectAccent(unidadConDetalles.asignatura.nombre) ?: MaterialTheme.colorScheme.primary
+    val formattedNombre = formatUnidadNombre(unidadConDetalles.unidad.nombre, (unidadConDetalles.unidad.id - 1).toInt())
+
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -122,38 +130,51 @@ private fun PendingUnitCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .height(IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Default.Book,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(end = 12.dp)
+            Box(
+                modifier = Modifier
+                    .width(5.dp)
+                    .fillMaxHeight()
+                    .background(accentColor)
             )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Folder,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(end = 12.dp)
+                )
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = unidadConDetalles.unidad.nombre,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = formattedNombre,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = unidadConDetalles.asignatura.nombre,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    StatusChip(statusName = unidadConDetalles.estado.nombre)
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = "Ver detalle de unidad",
+                    tint = MaterialTheme.colorScheme.outline
                 )
-                Spacer(modifier = Modifier.height(2.dp))
-                SubjectLabel(
-                    subjectName = unidadConDetalles.asignatura.nombre,
-                    style = MaterialTheme.typography.bodySmall,
-                    textColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                StatusChip(statusName = unidadConDetalles.estado.nombre)
             }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = "Ver detalle de unidad",
-                tint = MaterialTheme.colorScheme.outline
-            )
         }
     }
 }

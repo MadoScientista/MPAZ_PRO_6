@@ -4,7 +4,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
@@ -19,9 +21,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
@@ -32,6 +38,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.ccstudio.mpaz_pro_6.ui.theme.subjectAccent
 import com.ccstudio.mpaz_pro_6.ui.docente.CrearContenidoScreen
 import com.ccstudio.mpaz_pro_6.ui.docente.DocenteInformesScreen
 import com.ccstudio.mpaz_pro_6.ui.estudiante.EstudianteActividadesScreen
@@ -95,6 +102,50 @@ fun HomeScreen(
 
     val utpViewModel: UtpViewModel = viewModel()
 
+    val asignaturaDetailState by utpViewModel.asignaturaDetailState.collectAsState()
+    val unitDetailState by utpViewModel.unitDetailState.collectAsState()
+    val contentDetailState by utpViewModel.contentDetailState.collectAsState()
+    val activityPreviewState by utpViewModel.activityPreviewState.collectAsState()
+    val docenteAsignaturas by utpViewModel.docenteAsignaturas.collectAsState()
+
+    val activeSubjectName: String? = remember(
+        currentRoute,
+        navBackStackEntry,
+        asignaturaDetailState,
+        unitDetailState,
+        contentDetailState,
+        activityPreviewState,
+        docenteAsignaturas
+    ) {
+        when {
+            currentRoute.startsWith("curso_asignatura_detalle/") -> {
+                val asignaturaId = navBackStackEntry?.arguments?.getLong("asignaturaId") ?: 0L
+                val foundInState = asignaturaDetailState.takeIf { it.asignatura?.id == asignaturaId }?.asignatura?.nombre
+                val foundInDocente = docenteAsignaturas.find { it.asignaturaCurso.asignaturaId == asignaturaId }?.asignatura?.nombre
+                foundInState ?: foundInDocente ?: asignaturaDetailState.asignatura?.nombre
+            }
+            currentRoute.startsWith("unidad_detalle/") -> {
+                unitDetailState.unidadConDetalles?.asignatura?.nombre
+            }
+            currentRoute.startsWith("contenido_detalle/") -> {
+                contentDetailState.unidadConDetalles?.asignatura?.nombre
+            }
+            currentRoute.startsWith("actividad_vistaprevia/") -> {
+                activityPreviewState.unidadConDetalles?.asignatura?.nombre
+            }
+            else -> null
+        }
+    }
+
+    val activeSubjectColor: Color? = activeSubjectName?.let { subjectAccent(it) }
+
+    val topAppBarContainerColor = activeSubjectColor ?: MaterialTheme.colorScheme.primary
+    val topAppBarContentColor = if (activeSubjectColor != null) {
+        if (activeSubjectColor.luminance() > 0.5f) Color.Black else Color.White
+    } else {
+        MaterialTheme.colorScheme.onPrimary
+    }
+
     val isRouteAllowed = remember(currentRoute, rol) {
         NavDestination.isRouteAllowedForRole(currentRoute, rol)
     }
@@ -115,41 +166,57 @@ fun HomeScreen(
         }
     }
 
+    val currentDestination: NavDestination? = remember(currentRoute) {
+        when {
+            currentRoute == NavDestination.Inicio.route -> NavDestination.Inicio
+            currentRoute == NavDestination.RevisionesPendientes.route -> NavDestination.RevisionesPendientes
+            currentRoute == NavDestination.Cursos.route -> NavDestination.Cursos
+            currentRoute == NavDestination.Docentes.route -> NavDestination.Docentes
+            currentRoute == NavDestination.Usuarios.route -> NavDestination.Usuarios
+            currentRoute == NavDestination.Asignaturas.route -> NavDestination.Asignaturas
+            currentRoute == NavDestination.Crear.route -> NavDestination.Crear
+            currentRoute == NavDestination.Informes.route -> NavDestination.Informes
+            currentRoute == NavDestination.ActividadesPendientes.route -> NavDestination.ActividadesPendientes
+            currentRoute.startsWith("unidad_detalle/") -> NavDestination.DetalleUnidad
+            currentRoute.startsWith("contenido_detalle/") -> NavDestination.DetalleContenido
+            currentRoute.startsWith("actividad_vistaprevia/") -> NavDestination.VistaPreviaActividad
+            currentRoute.startsWith("actividad_resolver/") -> NavDestination.ResolverActividad
+            currentRoute.startsWith("curso_detalle/") -> NavDestination.DetalleCurso
+            currentRoute.startsWith("curso_asignatura_detalle/") -> NavDestination.DetalleAsignaturaCurso
+            currentRoute.startsWith("docente_detalle/") -> NavDestination.DetalleDocente
+            currentRoute == NavDestination.CrearUsuario.route -> NavDestination.CrearUsuario
+            else -> null
+        }
+    }
+
     val currentTitle = if (isRouteAllowed) {
-        navItems.find { it.route == currentRoute }?.title
-            ?: when {
-                currentRoute == NavDestination.Inicio.route -> NavDestination.Inicio.title
-                currentRoute == NavDestination.RevisionesPendientes.route -> NavDestination.RevisionesPendientes.title
-                currentRoute == NavDestination.Cursos.route -> NavDestination.Cursos.title
-                currentRoute == NavDestination.Docentes.route -> NavDestination.Docentes.title
-                currentRoute == NavDestination.Usuarios.route -> NavDestination.Usuarios.title
-                currentRoute == NavDestination.Asignaturas.route -> NavDestination.Asignaturas.title
-                currentRoute == NavDestination.Crear.route -> NavDestination.Crear.title
-                currentRoute == NavDestination.Informes.route -> NavDestination.Informes.title
-                currentRoute == NavDestination.ActividadesPendientes.route -> NavDestination.ActividadesPendientes.title
-                currentRoute.startsWith("unidad_detalle/") -> NavDestination.DetalleUnidad.title
-                currentRoute.startsWith("contenido_detalle/") -> NavDestination.DetalleContenido.title
-                currentRoute.startsWith("actividad_vistaprevia/") -> NavDestination.VistaPreviaActividad.title
-                currentRoute.startsWith("actividad_resolver/") -> NavDestination.ResolverActividad.title
-                currentRoute.startsWith("curso_detalle/") -> NavDestination.DetalleCurso.title
-                currentRoute.startsWith("curso_asignatura_detalle/") -> NavDestination.DetalleAsignaturaCurso.title
-                currentRoute.startsWith("docente_detalle/") -> NavDestination.DetalleDocente.title
-                currentRoute == NavDestination.CrearUsuario.route -> NavDestination.CrearUsuario.title
-                else -> "MPAZ PRO"
-            }
+        currentDestination?.title ?: "MPAZ PRO"
     } else {
         "Acceso Restringido"
     }
+
+    val currentIcon = currentDestination?.icon
 
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = currentTitle,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (currentIcon != null) {
+                            Icon(
+                                imageVector = currentIcon,
+                                contentDescription = null,
+                                tint = topAppBarContentColor,
+                                modifier = Modifier.padding(end = 8.dp)
+                            )
+                        }
+                        Text(
+                            text = currentTitle,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = topAppBarContentColor
+                        )
+                    }
                 },
                 navigationIcon = {
                     if (isTopLevelDestination) {
@@ -157,6 +224,7 @@ fun HomeScreen(
                             Icon(
                                 imageVector = Icons.Default.Menu,
                                 contentDescription = "Abrir menú",
+                                tint = topAppBarContentColor
                             )
                         }
                     } else {
@@ -164,15 +232,16 @@ fun HomeScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Volver",
+                                tint = topAppBarContentColor
                             )
                         }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-                    actionIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    containerColor = topAppBarContainerColor,
+                    titleContentColor = topAppBarContentColor,
+                    navigationIconContentColor = topAppBarContentColor,
+                    actionIconContentColor = topAppBarContentColor,
                 ),
             )
         },
